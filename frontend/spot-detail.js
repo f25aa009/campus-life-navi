@@ -145,7 +145,6 @@ async function loadReviews() {
                    </button>`
                 : '';
 
-            // XSS脆弱性（review_contentをエスケープせずにHTMLに挿入）
             const reviewHtml = `
                 <div class="review-item" data-review-id="${review.review_id}">
                     <div class="review-header">
@@ -153,12 +152,14 @@ async function loadReviews() {
                         <span class="review-date">${dateStr}</span>
                     </div>
                     <div class="review-rating">${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}</div>
-                    <div class="review-text">${review.review_content}</div>
+                    <div class="review-text"></div>
                     ${photoHtml}
                     ${deleteButtonHtml}
                 </div>
             `;
             reviewsList.insertAdjacentHTML('beforeend', reviewHtml);
+            reviewsList.lastElementChild.querySelector('.review-text').textContent =
+                review.review_content;
         });
     } catch (error) {
         console.error('口コミの取得に失敗しました:', error);
